@@ -86,11 +86,44 @@ Route::get('/layanan-biaya', function () {
     return view('frontend.layanan', compact('layanans'));
 })->name('layanan');
 
-// --- RUTE TUGAS PENERAPAN ALGORITMA PADA WEB ---
+// --- RUTE PENERAPAN ALGORITMA (TERHUBUNG DATA REAL-TIME DATABASE) ---
 Route::get('/algoritma', function () {
     $layanans = Layanan::all();
     $dokters = Dokter::all();
-    return view('frontend.algoritma', compact('layanans', 'dokters'));
+    $spesialisasis = Spesialisasi::all();
+
+    // Ambil jumlah antrean asli hari ini dari tabel janji_temus
+    $antreanHariIni = JanjiTemu::whereDate('tanggal_berobat', Carbon::today())->count();
+    $totalSemuaAntrean = JanjiTemu::count();
+
+    // Ambil nama hari ini dalam Bahasa Indonesia untuk mengecek dokter yang bertugas hari ini
+    $mapHari = [
+        'Sunday' => 'Minggu',
+        'Monday' => 'Senin',
+        'Tuesday' => 'Selasa',
+        'Wednesday' => 'Rabu',
+        'Thursday' => 'Kamis',
+        'Friday' => 'Jumat',
+        'Saturday' => 'Sabtu',
+    ];
+    $hariIni = $mapHari[Carbon::now()->format('l')] ?? 'Senin';
+
+    $dokterBertugasHariIni = Jadwal::where('hari', $hariIni)
+        ->distinct('dokter_id')
+        ->count('dokter_id');
+
+    // Jika tidak ada jadwal khusus hari ini, gunakan total dokter terdaftar
+    $jumlahDokterAktif = $dokterBertugasHariIni > 0 ? $dokterBertugasHariIni : max(1, $dokters->count());
+
+    return view('frontend.algoritma', compact(
+        'layanans',
+        'dokters',
+        'spesialisasis',
+        'antreanHariIni',
+        'totalSemuaAntrean',
+        'hariIni',
+        'jumlahDokterAktif'
+    ));
 })->name('algoritma');
 
 // --- RUTE PANEL ADMIN (PROTECTED AUTH) ---

@@ -7,24 +7,44 @@
         <!-- Header -->
         <div class="text-center max-w-2xl mx-auto">
             <span class="px-4 py-1.5 rounded-full bg-primary/10 text-primary font-label-md text-label-md uppercase tracking-wider font-bold">
-                Penerapan Algoritma Web
+                Data Real-Time Database Klinik
             </span>
             <h1 class="text-display-sm md:text-display-md font-display-md text-on-surface mt-3">
-                Simulasi & Transparansi Algoritma Klinik
+                Sistem Cerdas &amp; Analitik Layanan Klinik
             </h1>
             <p class="text-body-lg text-on-surface-variant mt-2">
-                Demonstrasi penerapan 3 algoritma pada sistem Klinik Trias Medika lengkap dengan rincian rumus, variabel input, dan langkah perhitungannya.
+                Penerapan algoritma rekomendasi, pencarian anti-typo, dan estimasi waktu tunggu antrean menggunakan data asli dari database Klinik Pratama Trias Medika lengkap dengan rincian proses perhitungannya.
             </p>
         </div>
 
+        <!-- Ringkasan Data Live Database -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30">
+                <div class="text-xs text-on-surface-variant">Total Layanan (DB)</div>
+                <div class="text-2xl font-bold text-primary mt-1">{{ $layanans->count() }}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30">
+                <div class="text-xs text-on-surface-variant">Total Dokter (DB)</div>
+                <div class="text-2xl font-bold text-primary mt-1">{{ $dokters->count() }}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30">
+                <div class="text-xs text-on-surface-variant">Antrean Hari Ini ({{ $hariIni }})</div>
+                <div class="text-2xl font-bold text-primary mt-1">{{ $antreanHariIni }} Pasien</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30">
+                <div class="text-xs text-on-surface-variant">Dokter Bertugas ({{ $hariIni }})</div>
+                <div class="text-2xl font-bold text-primary mt-1">{{ $jumlahDokterAktif }} Dokter</div>
+            </div>
+        </div>
+
         <!-- ===================================================================== -->
-        <!-- 1. ALGORITMA REKOMENDASI: WEIGHTED SCORING + KNOWLEDGE-BASED (1.8 & 3.13) -->
+        <!-- 1. ALGORITMA REKOMENDASI: WEIGHTED SCORING + KNOWLEDGE-BASED          -->
         <!-- ===================================================================== -->
         <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-6 md:p-8 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-primary">1. Algoritma Rekomendasi (Knowledge-Based & Weighted Scoring)</span>
-                    <h2 class="text-title-lg font-bold text-on-surface mt-1">Rekomendasi Layanan Klinik Berdasarkan Kebutuhan Pasien</h2>
+                    <span class="text-xs font-bold uppercase tracking-wider text-primary">1. Algoritma Rekomendasi (Knowledge-Based &amp; Weighted Scoring)</span>
+                    <h2 class="text-title-lg font-bold text-on-surface mt-1">Rekomendasi Layanan Klinik Sesuai Kebutuhan &amp; Anggaran</h2>
                 </div>
                 <span class="px-3 py-1 rounded-lg bg-surface-container-low text-xs font-mono text-on-surface-variant">
                     Rumus: Skor = Σ (Bobot × Nilai)
@@ -33,12 +53,12 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                 <div>
-                    <label class="block text-label-md font-semibold text-on-surface mb-1">Keluhan / Kebutuhan Utama</label>
+                    <label class="block text-label-md font-semibold text-on-surface mb-1">Kebutuhan / Poli Tujuan</label>
                     <select id="wsKeluhan" class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface text-sm">
-                        <option value="umum">Demam / Flu / Pemeriksaan Umum</option>
-                        <option value="gigi">Sakit Gigi / Cabut / Tambal</option>
-                        <option value="kia">Kehamilan / Imunisasi / Anak</option>
-                        <option value="lab">Cek Darah / Kolesterol / MCU</option>
+                        <option value="umum">Pemeriksaan Umum / Demam / Flu</option>
+                        <option value="gigi">Perawatan &amp; Poli Gigi</option>
+                        <option value="kia">Kehamilan / Kandungan / KIA</option>
+                        <option value="lab">Cek Laboratorium / Darah / MCU</option>
                     </select>
                 </div>
                 <div>
@@ -48,30 +68,29 @@
                 <div>
                     <label class="block text-label-md font-semibold text-on-surface mb-1">Prioritas Kriteria</label>
                     <select id="wsPrioritas" class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface text-sm">
-                        <option value="seimbang">Seimbang (Keluhan 50%, Harga 30%, Durasi 20%)</option>
-                        <option value="hemat">Hemat Biaya (Keluhan 40%, Harga 45%, Durasi 15%)</option>
-                        <option value="cepat">Cepat Selesai (Keluhan 45%, Harga 15%, Durasi 40%)</option>
+                        <option value="seimbang">Seimbang (Kecocokan 50%, Harga 30%, Durasi 20%)</option>
+                        <option value="hemat">Hemat Biaya (Kecocokan 40%, Harga 45%, Durasi 15%)</option>
+                        <option value="cepat">Cepat Selesai (Kecocokan 45%, Harga 15%, Durasi 40%)</option>
                     </select>
                 </div>
             </div>
 
             <button type="button" onclick="hitungWeightedScoring()" class="px-6 py-3 rounded-xl bg-primary text-on-primary font-bold text-sm hover:bg-primary-container transition-all cursor-pointer">
-                Hitung Rekomendasi & Tampilkan Proses
+                Hitung Rekomendasi dari Data Layanan Asli
             </button>
 
-            <!-- Hasil & Proses Hitung -->
-            <div id="wsResultBox" class="hidden mt-6 p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-4">
+            <div id="wsResultBox" class="mt-6 p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-4">
                 <div id="wsSummary" class="p-4 rounded-xl bg-primary/10 border border-primary/20 text-on-surface"></div>
                 <div>
-                    <h3 class="text-sm font-bold text-on-surface mb-2">Rincian Proses Perhitungan & Perbandingan Kandidat:</h3>
+                    <h3 class="text-sm font-bold text-on-surface mb-2">Rincian Proses Perhitungan (Sumber: Tabel `layanans`):</h3>
                     <div id="wsFormulaInfo" class="text-xs font-mono bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/30 mb-3 text-on-surface-variant"></div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="border-b border-outline-variant/40 text-on-surface-variant">
-                                    <th class="py-2 px-3">Layanan Klinik</th>
-                                    <th class="py-2 px-3">Tarif</th>
-                                    <th class="py-2 px-3">Skor Keluhan (x₁)</th>
+                                    <th class="py-2 px-3">Layanan Asli (DB)</th>
+                                    <th class="py-2 px-3">Tarif Asli</th>
+                                    <th class="py-2 px-3">Skor Poli (x₁)</th>
                                     <th class="py-2 px-3">Skor Harga (x₂)</th>
                                     <th class="py-2 px-3">Skor Durasi (x₃)</th>
                                     <th class="py-2 px-3">Substitusi Rumus</th>
@@ -86,13 +105,13 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- 2. ALGORITMA JARAK / KEMIRIPAN: LEVENSHTEIN DISTANCE (2.7)            -->
+        <!-- 2. ALGORITMA JARAK / KEMIRIPAN: LEVENSHTEIN DISTANCE                  -->
         <!-- ===================================================================== -->
         <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-6 md:p-8 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-primary">2. Algoritma Jarak / Kemiripan (Levenshtein Distance)</span>
-                    <h2 class="text-title-lg font-bold text-on-surface mt-1">Koreksi Typo Pencarian Dokter & Layanan Klinik</h2>
+                    <h2 class="text-title-lg font-bold text-on-surface mt-1">Pencarian Pintar Anti-Typo Data Dokter &amp; Layanan</h2>
                 </div>
                 <span class="px-3 py-1 rounded-lg bg-surface-container-low text-xs font-mono text-on-surface-variant">
                     Operasi: Substitusi, Insersi, Delesi
@@ -100,25 +119,25 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3 mb-4">
-                <input type="text" id="levInput" value="Poli Gigii" placeholder="Ketik salah eja, misal: Poli Gigii atau Umum" class="flex-1 h-11 px-4 rounded-xl bg-surface-container-low text-on-surface text-sm">
+                <input type="text" id="levInput" value="Dokter Gigii" placeholder="Coba ketik salah eja nama dokter / spesialisasi / layanan..." class="flex-1 h-11 px-4 rounded-xl bg-surface-container-low text-on-surface text-sm">
                 <button type="button" onclick="hitungLevenshtein()" class="px-6 py-3 rounded-xl bg-primary text-on-primary font-bold text-sm hover:bg-primary-container transition-all cursor-pointer">
-                    Cari & Hitung Jarak Edit
+                    Cari &amp; Hitung Jarak Edit
                 </button>
             </div>
 
-            <div id="levResultBox" class="hidden mt-6 p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-4">
+            <div id="levResultBox" class="mt-6 p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-4">
                 <div id="levSummary" class="p-4 rounded-xl bg-primary/10 border border-primary/20 text-on-surface"></div>
                 <div>
-                    <h3 class="text-sm font-bold text-on-surface mb-2">Tabel Perbandingan Jarak Levenshtein ke Seluruh Data Klinik:</h3>
+                    <h3 class="text-sm font-bold text-on-surface mb-2">Tabel Perbandingan Jarak Levenshtein (Sumber: Tabel `dokters`, `spesialisasis`, `layanans`):</h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="border-b border-outline-variant/40 text-on-surface-variant">
                                     <th class="py-2 px-3">Kata Input</th>
-                                    <th class="py-2 px-3">Kandidat Target (Database)</th>
+                                    <th class="py-2 px-3">Data Asli Database</th>
                                     <th class="py-2 px-3">Panjang String (m vs n)</th>
                                     <th class="py-2 px-3">Jarak Edit (Distance)</th>
-                                    <th class="py-2 px-3">Persentase Kemiripan</th>
+                                    <th class="py-2 px-3">Rumus &amp; Persentase Kemiripan</th>
                                 </tr>
                             </thead>
                             <tbody id="levTableBody" class="divide-y divide-outline-variant/20"></tbody>
@@ -129,39 +148,43 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- 3. ALGORITMA ANTREAN: LITTLE'S LAW / TEORI ANTREAN (3.12)             -->
+        <!-- 3. ALGORITMA ANTREAN: LITTLE'S LAW (DATA LIVE JANJI TEMU HARI INI)    -->
         <!-- ===================================================================== -->
         <section class="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-6 md:p-8 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-primary">3. Algoritma Antrean & Kapasitas (Little's Law)</span>
-                    <h2 class="text-title-lg font-bold text-on-surface mt-1">Estimasi Waktu Tunggu Pasien Poli Klinik</h2>
+                    <span class="text-xs font-bold uppercase tracking-wider text-primary">3. Algoritma Teori Antrean (Little's Law — Data Live Hari Ini)</span>
+                    <h2 class="text-title-lg font-bold text-on-surface mt-1">Estimasi Waktu Tunggu Antrean Klinik Real-Time</h2>
                 </div>
                 <span class="px-3 py-1 rounded-lg bg-surface-container-low text-xs font-mono text-on-surface-variant">
                     Rumus: W = L / λ
                 </span>
             </div>
 
+            <div class="p-3 mb-5 rounded-xl bg-primary/5 border border-primary/20 text-xs text-on-surface-variant">
+                <strong>Sumber Data Real-Time ({{ $hariIni }}):</strong> Sistem membaca otomatis <strong>{{ $antreanHariIni }} antrean aktif hari ini</strong> dari tabel <code>janji_temus</code> (total riwayat: {{ $totalSemuaAntrean }} janji temu) dan <strong>{{ $jumlahDokterAktif }} dokter bertugas</strong> dari tabel <code>jadwals</code>. Anda juga dapat mengubah angkanya di bawah untuk menguji skenario kepadatan lain.
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                 <div>
-                    <label class="block text-label-md font-semibold text-on-surface mb-1">Jumlah Pasien di Antrean (L)</label>
-                    <input type="number" id="llAntrean" value="5" min="1" max="50" class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface text-sm">
+                    <label class="block text-label-md font-semibold text-on-surface mb-1">Antrean Aktif Hari Ini (L)</label>
+                    <input type="number" id="llAntrean" value="{{ $antreanHariIni }}" min="0" max="100" class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface text-sm">
                 </div>
                 <div>
-                    <label class="block text-label-md font-semibold text-on-surface mb-1">Rata-rata Waktu Periksa / Pasien (Menit)</label>
+                    <label class="block text-label-md font-semibold text-on-surface mb-1">Rata-rata Waktu Periksa / Pasien (Wₛ Menit)</label>
                     <input type="number" id="llDurasi" value="12" min="3" max="60" class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface text-sm">
                 </div>
                 <div>
-                    <label class="block text-label-md font-semibold text-on-surface mb-1">Jumlah Dokter Bertugas (c)</label>
-                    <input type="number" id="llDokter" value="1" min="1" max="5" class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface text-sm">
+                    <label class="block text-label-md font-semibold text-on-surface mb-1">Dokter Bertugas Hari Ini (c)</label>
+                    <input type="number" id="llDokter" value="{{ $jumlahDokterAktif }}" min="1" max="20" class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface text-sm">
                 </div>
             </div>
 
             <button type="button" onclick="hitungLittlesLaw()" class="px-6 py-3 rounded-xl bg-primary text-on-primary font-bold text-sm hover:bg-primary-container transition-all cursor-pointer">
-                Hitung Estimasi Waktu Tunggu
+                Hitung Ulang Estimasi Waktu Tunggu
             </button>
 
-            <div id="llResultBox" class="hidden mt-6 p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-4">
+            <div id="llResultBox" class="mt-6 p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-4">
                 <div id="llSummary" class="p-4 rounded-xl bg-primary/10 border border-primary/20 text-on-surface"></div>
                 <div id="llSteps" class="text-xs font-mono bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 space-y-2 text-on-surface"></div>
             </div>
@@ -172,43 +195,50 @@
 
 @php
     $dbLayanans = $layanans->map(function($item) {
-        $nama = strtolower($item->nama_layanan);
+        $nama = strtolower($item->nama_layanan ?? '');
         $kat = 'umum';
-        if (str_contains($nama, 'gigi')) $kat = 'gigi';
-        elseif (str_contains($nama, 'kia') || str_contains($nama, 'anak') || str_contains($nama, 'kandungan')) $kat = 'kia';
-        elseif (str_contains($nama, 'lab') || str_contains($nama, 'darah') || str_contains($nama, 'cek')) $kat = 'lab';
+        if (str_contains($nama, 'gigi') || str_contains($nama, 'cabut') || str_contains($nama, 'tambal') || str_contains($nama, 'scaling')) {
+            $kat = 'gigi';
+        } elseif (str_contains($nama, 'kia') || str_contains($nama, 'anak') || str_contains($nama, 'kandungan') || str_contains($nama, 'hamil') || str_contains($nama, 'usg') || str_contains($nama, 'imunisasi')) {
+            $kat = 'kia';
+        } elseif (str_contains($nama, 'lab') || str_contains($nama, 'darah') || str_contains($nama, 'cek') || str_contains($nama, 'kolesterol') || str_contains($nama, 'mcu')) {
+            $kat = 'lab';
+        }
+
+        $tarifAsli = (int) ($item->estimasi_biaya ?? $item->harga ?? 0);
+
         return [
             'nama' => $item->nama_layanan,
-            'harga' => (int) ($item->harga ?? 75000),
+            'harga' => $tarifAsli,
             'kategori' => $kat,
             'durasi' => $kat === 'gigi' ? 25 : ($kat === 'lab' ? 20 : 15)
         ];
     })->values();
 
-    $dbKamus = $layanans->pluck('nama_layanan')
-        ->merge($dokters->pluck('nama_dokter'))
+    $dbKamus = $dokters->pluck('nama_dokter')
         ->merge($dokters->pluck('spesialisasi'))
+        ->merge($spesialisasis->pluck('nama_spesialisasi'))
+        ->merge($layanans->pluck('nama_layanan'))
         ->filter()
         ->unique()
         ->values();
 @endphp
 
 <script>
-const layananData = @json($dbLayanans).length > 0 ? @json($dbLayanans) : [
-    { nama: 'Poli Umum & Konsultasi', harga: 65000, kategori: 'umum', durasi: 15 },
-    { nama: 'Poli Gigi & Perawatan Mulut', harga: 150000, kategori: 'gigi', durasi: 25 },
-    { nama: 'Poli KIA & Imunisasi Anak', harga: 85000, kategori: 'kia', durasi: 20 },
-    { nama: 'Cek Laboratorium Dasar', harga: 120000, kategori: 'lab', durasi: 15 }
-];
-
-const kamusKlinik = @json($dbKamus).length > 0 ? @json($dbKamus) : [
-    'Poli Umum', 'Poli Gigi', 'Poli KIA & Kandungan', 'UGD 24 Jam', 'Cek Laboratorium', 'BPJS Kesehatan'
-];
+const layananData = @json($dbLayanans);
+const kamusKlinik = @json($dbKamus);
+const jadwalUrlBase = "{{ route('jadwal') }}";
+const bookingUrl = "{{ route('booking.create') }}";
 
 // ==========================================
-// 1. WEIGHTED SCORING
+// 1. WEIGHTED SCORING (DATA ASLI TABEL LAYANANS)
 // ==========================================
 function hitungWeightedScoring() {
+    if (!layananData.length) {
+        document.getElementById('wsSummary').innerHTML = 'Belum ada data layanan di database.';
+        return;
+    }
+
     const keluhan = document.getElementById('wsKeluhan').value;
     const budget = parseFloat(document.getElementById('wsBudget').value) || 100000;
     const prioritas = document.getElementById('wsPrioritas').value;
@@ -229,15 +259,21 @@ function hitungWeightedScoring() {
     }).sort((a, b) => b.skor - a.skor);
 
     const terbaik = hasil[0];
-    document.getElementById('wsResultBox').classList.remove('hidden');
     document.getElementById('wsSummary').innerHTML = `
-        <div class="text-xs font-bold uppercase text-primary">Rekomendasi Terbaik</div>
-        <div class="text-lg font-bold mt-0.5">${terbaik.nama} — Skor Akhir: ${terbaik.skor.toFixed(2)} / 5.00</div>
-        <div class="text-xs text-on-surface-variant mt-1">Estimasi Tarif: Rp ${terbaik.harga.toLocaleString('id-ID')} | Estimasi Durasi: ${terbaik.durasi} menit</div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="text-xs font-bold uppercase text-primary">Rekomendasi Terbaik dari Database</div>
+                <div class="text-lg font-bold mt-0.5">${terbaik.nama} — Skor Akhir: ${terbaik.skor.toFixed(2)} / 5.00</div>
+                <div class="text-xs text-on-surface-variant mt-1">Tarif Database: Rp ${terbaik.harga.toLocaleString('id-ID')} | Estimasi Durasi: ${terbaik.durasi} menit</div>
+            </div>
+            <a href="${bookingUrl}" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold text-center hover:bg-primary-container transition-all">
+                Daftar Layanan Ini
+            </a>
+        </div>
     `;
 
     document.getElementById('wsFormulaInfo').innerHTML = `
-        <strong>Parameter Bobot Aktif:</strong> w₁ (Keluhan) = ${w1.toFixed(2)}, w₂ (Harga ≤ Rp ${budget.toLocaleString('id-ID')}) = ${w2.toFixed(2)}, w₃ (Durasi) = ${w3.toFixed(2)}
+        <strong>Parameter Bobot Aktif:</strong> w₁ (Kecocokan Poli) = ${w1.toFixed(2)}, w₂ (Tarif ≤ Rp ${budget.toLocaleString('id-ID')}) = ${w2.toFixed(2)}, w₃ (Durasi) = ${w3.toFixed(2)}
     `;
 
     document.getElementById('wsTableBody').innerHTML = hasil.map((row, idx) => `
@@ -254,7 +290,7 @@ function hitungWeightedScoring() {
 }
 
 // ==========================================
-// 2. LEVENSHTEIN DISTANCE
+// 2. LEVENSHTEIN DISTANCE (DATA ASLI DOKTER & LAYANAN)
 // ==========================================
 function levenshtein(a, b) {
     a = a.toLowerCase().trim();
@@ -278,7 +314,7 @@ function levenshtein(a, b) {
 
 function hitungLevenshtein() {
     const input = document.getElementById('levInput').value.trim();
-    if (!input) return;
+    if (!input || !kamusKlinik.length) return;
 
     const kandidat = kamusKlinik.map(target => {
         const dist = levenshtein(input, target);
@@ -288,16 +324,22 @@ function hitungLevenshtein() {
     }).sort((a, b) => a.dist - b.dist);
 
     const best = kandidat[0];
-    document.getElementById('levResultBox').classList.remove('hidden');
     document.getElementById('levSummary').innerHTML = `
-        <div class="text-xs font-bold uppercase text-primary">Saran Koreksi Pencarian</div>
-        <div class="text-lg font-bold mt-0.5">Maksud Anda: "${best.target}"?</div>
-        <div class="text-xs text-on-surface-variant mt-1">
-            Jarak Edit Terkecil (Distance) = <strong>${best.dist} operasi</strong> | Tingkat Kemiripan = <strong>${best.similarity.toFixed(1)}%</strong>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="text-xs font-bold uppercase text-primary">Saran Koreksi dari Database Klinik</div>
+                <div class="text-lg font-bold mt-0.5">Maksud Anda: "${best.target}"?</div>
+                <div class="text-xs text-on-surface-variant mt-1">
+                    Jarak Edit Terkecil (Distance) = <strong>${best.dist} operasi</strong> | Kemiripan = <strong>${best.similarity.toFixed(1)}%</strong>
+                </div>
+            </div>
+            <a href="${jadwalUrlBase}?q=${encodeURIComponent(best.target)}" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold text-center hover:bg-primary-container transition-all">
+                Lihat Jadwal "${best.target}"
+            </a>
         </div>
     `;
 
-    document.getElementById('levTableBody').innerHTML = kandidat.map((row, idx) => `
+    document.getElementById('levTableBody').innerHTML = kandidat.slice(0, 10).map((row, idx) => `
         <tr class="${idx === 0 ? 'bg-primary/5 font-semibold' : ''}">
             <td class="py-2.5 px-3 font-mono">"${input}" (${input.length} huruf)</td>
             <td class="py-2.5 px-3">"${row.target}" (${row.target.length} huruf)</td>
@@ -309,34 +351,44 @@ function hitungLevenshtein() {
 }
 
 // ==========================================
-// 3. LITTLE'S LAW (TEORI ANTREAN)
+// 3. LITTLE'S LAW (DATA LIVE ANTREAN HARI INI)
 // ==========================================
 function hitungLittlesLaw() {
-    const L = parseFloat(document.getElementById('llAntrean').value) || 1;
-    const durasiPerPasien = parseFloat(document.getElementById('llDurasi').value) || 10;
-    const dokter = parseFloat(document.getElementById('llDokter').value) || 1;
+    const L = Math.max(0, parseFloat(document.getElementById('llAntrean').value) || 0);
+    const durasiPerPasien = Math.max(1, parseFloat(document.getElementById('llDurasi').value) || 12);
+    const dokter = Math.max(1, parseFloat(document.getElementById('llDokter').value) || 1);
 
     const lambdaPerDokter = 1 / durasiPerPasien;
     const lambdaTotal = lambdaPerDokter * dokter;
     const waktuTungguMenit = L / lambdaTotal;
 
-    document.getElementById('llResultBox').classList.remove('hidden');
+    const statusAntrean = L === 0
+        ? 'Antrean sedang kosong — pasien dapat langsung dilayani (±0 menit tunggu).'
+        : `Perkiraan Waktu Tunggu: ${waktuTungguMenit.toFixed(1)} Menit`;
+
     document.getElementById('llSummary').innerHTML = `
-        <div class="text-xs font-bold uppercase text-primary">Hasil Estimasi Waktu Tunggu</div>
-        <div class="text-lg font-bold mt-0.5">Perkiraan Waktu Tunggu: ${waktuTungguMenit.toFixed(1)} Menit</div>
-        <div class="text-xs text-on-surface-variant mt-1">Untuk ${L} pasien dalam antrean dengan ${dokter} dokter bertugas.</div>
+        <div class="text-xs font-bold uppercase text-primary">Hasil Estimasi Waktu Tunggu Real-Time</div>
+        <div class="text-lg font-bold mt-0.5">${statusAntrean}</div>
+        <div class="text-xs text-on-surface-variant mt-1">Berdasarkan ${L} antrean aktif dan ${dokter} dokter bertugas dengan rata-rata ${durasiPerPasien} menit/pasien.</div>
     `;
 
     document.getElementById('llSteps').innerHTML = `
-        <div><strong>1. Variabel Input:</strong></div>
-        <div>   • Jumlah antrean aktif (L) = <strong>${L} pasien</strong></div>
-        <div>   • Rata-rata waktu periksa (Wₛ) = <strong>${durasiPerPasien} menit/pasien</strong></div>
-        <div>   • Jumlah dokter aktif (c) = <strong>${dokter} dokter</strong></div>
-        <div class="pt-2"><strong>2. Hitung Laju Pelayanan (λ):</strong></div>
+        <div><strong>1. Variabel Input (Real-Time Database):</strong></div>
+        <div>   • Jumlah antrean aktif hari ini (L) = <strong>${L} pasien</strong></div>
+        <div>   • Rata-rata waktu periksa per pasien (Wₛ) = <strong>${durasiPerPasien} menit/pasien</strong></div>
+        <div>   • Jumlah dokter bertugas hari ini (c) = <strong>${dokter} dokter</strong></div>
+        <div class="pt-2"><strong>2. Hitung Laju Pelayanan Sistem (λ):</strong></div>
         <div>   • λ = c / Wₛ = ${dokter} / ${durasiPerPasien} = <strong>${lambdaTotal.toFixed(4)} pasien/menit</strong> (${(lambdaTotal * 60).toFixed(1)} pasien/jam)</div>
-        <div class="pt-2"><strong>3. Substitusi ke Hukum Little (W = L / λ):</strong></div>
+        <div class="pt-2"><strong>3. Substitusi ke Rumus Hukum Little (W = L / λ):</strong></div>
         <div>   • W = ${L} / ${lambdaTotal.toFixed(4)} = <strong>${waktuTungguMenit.toFixed(1)} menit</strong></div>
     `;
 }
+
+// Otomatis jalankan ketiga perhitungan saat halaman selesai dimuat agar langsung tampil dengan data asli DB
+document.addEventListener('DOMContentLoaded', () => {
+    hitungWeightedScoring();
+    hitungLevenshtein();
+    hitungLittlesLaw();
+});
 </script>
 @endsection

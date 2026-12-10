@@ -43,7 +43,7 @@
                 <a href="{{ route('jadwal') }}" class="px-4 py-2 font-label-lg text-label-lg transition-colors {{ request()->routeIs('jadwal') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary' }}">Jadwal Dokter</a>
                 <a href="{{ route('layanan') }}" class="px-4 py-2 font-label-lg text-label-lg transition-colors {{ request()->routeIs('layanan') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary' }}">Layanan &amp; Biaya</a>
                 <a href="{{ route('kontak') }}" class="px-4 py-2 font-label-lg text-label-lg transition-colors {{ request()->routeIs('kontak') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary' }}">Kontak</a>
-                <a href="{{ route('algoritma') }}" class="px-4 py-2 font-label-lg text-label-lg transition-colors {{ request()->routeIs('algoritma') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary' }}">Simulasi Algoritma</a>
+                <a href="{{ route('algoritma') }}" class="px-4 py-2 font-label-lg text-label-lg transition-colors {{ request()->routeIs('algoritma') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary' }}">Analitik &amp; Layanan</a>
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0">
