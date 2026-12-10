@@ -86,6 +86,13 @@ Route::get('/layanan-biaya', function () {
     return view('frontend.layanan', compact('layanans'));
 })->name('layanan');
 
+// --- RUTE TUGAS PENERAPAN ALGORITMA PADA WEB ---
+Route::get('/algoritma', function () {
+    $layanans = Layanan::all();
+    $dokters = Dokter::all();
+    return view('frontend.algoritma', compact('layanans', 'dokters'));
+})->name('algoritma');
+
 // --- RUTE PANEL ADMIN (PROTECTED AUTH) ---
 Route::get('/dashboard', function () {
     $totalPasien = Pasien::count();
