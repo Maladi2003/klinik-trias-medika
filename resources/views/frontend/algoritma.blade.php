@@ -53,12 +53,11 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                 <div>
-                    <label class="block text-label-md font-semibold text-on-surface mb-1">Kebutuhan / Poli Tujuan</label>
+                    <label class="block text-label-md font-semibold text-on-surface mb-1">Kebutuhan / Poli Tujuan (DB)</label>
                     <select id="wsKeluhan" class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface text-sm">
-                        <option value="umum">Pemeriksaan Umum / Demam / Flu</option>
-                        <option value="gigi">Perawatan &amp; Poli Gigi</option>
-                        <option value="kia">Kehamilan / Kandungan / KIA</option>
-                        <option value="lab">Cek Laboratorium / Darah / MCU</option>
+                        @foreach($spesialisasis as $spes)
+                            <option value="{{ $spes->nama_spesialisasi }}">{{ $spes->nama_spesialisasi }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div>
@@ -82,7 +81,7 @@
             <div id="wsResultBox" class="mt-6 p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-4">
                 <div id="wsSummary" class="p-4 rounded-xl bg-primary/10 border border-primary/20 text-on-surface"></div>
                 <div>
-                    <h3 class="text-sm font-bold text-on-surface mb-2">Rincian Proses Perhitungan (Sumber: Tabel `layanans`):</h3>
+                    <h3 class="text-sm font-bold text-on-surface mb-2">Rincian Proses Perhitungan (Sumber: Tabel `layanans` &amp; `spesialisasis`):</h3>
                     <div id="wsFormulaInfo" class="text-xs font-mono bg-surface-container-lowest p-3 rounded-lg border border-outline-variant/30 mb-3 text-on-surface-variant"></div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
@@ -196,22 +195,12 @@
 @php
     $dbLayanans = $layanans->map(function($item) {
         $nama = strtolower($item->nama_layanan ?? '');
-        $kat = 'umum';
-        if (str_contains($nama, 'gigi') || str_contains($nama, 'cabut') || str_contains($nama, 'tambal') || str_contains($nama, 'scaling')) {
-            $kat = 'gigi';
-        } elseif (str_contains($nama, 'kia') || str_contains($nama, 'anak') || str_contains($nama, 'kandungan') || str_contains($nama, 'hamil') || str_contains($nama, 'usg') || str_contains($nama, 'imunisasi')) {
-            $kat = 'kia';
-        } elseif (str_contains($nama, 'lab') || str_contains($nama, 'darah') || str_contains($nama, 'cek') || str_contains($nama, 'kolesterol') || str_contains($nama, 'mcu')) {
-            $kat = 'lab';
-        }
-
         $tarifAsli = (int) ($item->estimasi_biaya ?? $item->harga ?? 0);
 
         return [
             'nama' => $item->nama_layanan,
             'harga' => $tarifAsli,
-            'kategori' => $kat,
-            'durasi' => $kat === 'gigi' ? 25 : ($kat === 'lab' ? 20 : 15)
+            'durasi' => str_contains($nama, 'gigi') ? 25 : 15
         ];
     })->values();
 
@@ -230,8 +219,28 @@ const kamusKlinik = @json($dbKamus);
 const jadwalUrlBase = "{{ route('jadwal') }}";
 const bookingUrl = "{{ route('booking.create') }}";
 
+// Helper pencocokan nama layanan DB dengan pilihan spesialisasi DB
+function cocokkanLayanan(namaLayanan, targetSpesialisasi) {
+    const nama = namaLayanan.toLowerCase();
+    const cleanTarget = targetSpesialisasi
+        .toLowerCase()
+        .replace(/dokter|poli|spesialis/g, '')
+        .trim();
+
+    if (!cleanTarget) return false;
+
+    const keywords = cleanTarget.split(/[\s\/&,]+/).filter(w => w.length > 2);
+    if (keywords.some(kw => nama.includes(kw))) return true;
+
+    if (cleanTarget.includes('gigi') && /cabut|tambal|scaling|karang/.test(nama)) return true;
+    if (/kandungan|kia|bidan/.test(cleanTarget) && /kia|hamil|usg|imunisasi|anak|bidan|kandungan/.test(nama)) return true;
+    if (cleanTarget.includes('umum') && /umum|konsultasi|periksa/.test(nama)) return true;
+
+    return false;
+}
+
 // ==========================================
-// 1. WEIGHTED SCORING (DATA ASLI TABEL LAYANANS)
+// 1. WEIGHTED SCORING (100% DATA ASLI DB)
 // ==========================================
 function hitungWeightedScoring() {
     if (!layananData.length) {
@@ -239,7 +248,8 @@ function hitungWeightedScoring() {
         return;
     }
 
-    const keluhan = document.getElementById('wsKeluhan').value;
+    const keluhanEl = document.getElementById('wsKeluhan');
+    const keluhan = keluhanEl ? keluhanEl.value : '';
     const budget = parseFloat(document.getElementById('wsBudget').value) || 100000;
     const prioritas = document.getElementById('wsPrioritas').value;
 
@@ -248,7 +258,7 @@ function hitungWeightedScoring() {
     if (prioritas === 'cepat') { w1 = 0.45; w2 = 0.15; w3 = 0.40; }
 
     const hasil = layananData.map(item => {
-        const x1 = (item.kategori === keluhan) ? 5 : 1;
+        const x1 = cocokkanLayanan(item.nama, keluhan) ? 5 : 1;
         const x2 = item.harga <= budget ? 5 : (item.harga <= budget * 1.3 ? 3 : 1);
         const x3 = item.durasi <= 15 ? 5 : (item.durasi <= 20 ? 4 : 3);
 
@@ -273,7 +283,7 @@ function hitungWeightedScoring() {
     `;
 
     document.getElementById('wsFormulaInfo').innerHTML = `
-        <strong>Parameter Bobot Aktif:</strong> w₁ (Kecocokan Poli) = ${w1.toFixed(2)}, w₂ (Tarif ≤ Rp ${budget.toLocaleString('id-ID')}) = ${w2.toFixed(2)}, w₃ (Durasi) = ${w3.toFixed(2)}
+        <strong>Parameter Bobot Aktif:</strong> Poli Tujuan = "${keluhan}", w₁ (Kecocokan Poli) = ${w1.toFixed(2)}, w₂ (Tarif ≤ Rp ${budget.toLocaleString('id-ID')}) = ${w2.toFixed(2)}, w₃ (Durasi) = ${w3.toFixed(2)}
     `;
 
     document.getElementById('wsTableBody').innerHTML = hasil.map((row, idx) => `
@@ -384,7 +394,7 @@ function hitungLittlesLaw() {
     `;
 }
 
-// Otomatis jalankan ketiga perhitungan saat halaman selesai dimuat agar langsung tampil dengan data asli DB
+// Otomatis jalankan ketiga perhitungan saat halaman selesai dimuat
 document.addEventListener('DOMContentLoaded', () => {
     hitungWeightedScoring();
     hitungLevenshtein();
